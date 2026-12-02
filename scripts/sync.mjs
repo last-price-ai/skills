@@ -329,6 +329,11 @@ for (const [skill, names] of Object.entries(skills)) {
   if (names.length === 0) continue;
   const refDir = join(skillDir, skill, 'references');
   const files = referenceFiles(skill, names, byName, paths);
+  // One tool's section alone can still outgrow a part; say so rather than ship a file Debot skips.
+  for (const [name, text] of Object.entries(files)) {
+    const bytes = Buffer.byteLength(text);
+    if (bytes > 100_000) problems.push(`${skill}/references/${name} is ${bytes} bytes; Debot skips plugin files over 100,000 bytes`);
+  }
   const stale = existsSync(refDir) ? readdirSync(refDir).filter((f) => /^mcp-tools-\d+\.md$/.test(f) && !(f in files)) : [];
   for (const f of stale) {
     drift.push(join(refDir, f).slice(ROOT.length + 1));
