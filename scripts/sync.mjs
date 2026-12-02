@@ -218,9 +218,11 @@ function referenceFor(skill, names, byName, paths) {
   return lines.join('\n');
 }
 
-// The Claude plugin directory scans files only up to 256 KiB, so a reference
-// over PART_BYTES becomes an index (mcp-tools.md) plus mcp-tools-<n>.md parts.
-const PART_BYTES = 200_000;
+// A reference over PART_BYTES becomes an index (mcp-tools.md) plus
+// mcp-tools-<n>.md parts. The Claude plugin directory scans files only up to
+// 256 KiB, and Debot installs plugin files only up to 100,000 bytes each
+// (debot.robotensor.ai/docs/build-a-plugin), so parts stay under 95,000 bytes.
+const PART_BYTES = 95_000;
 function referenceFiles(skill, names, byName, paths) {
   const whole = referenceFor(skill, names, byName, paths);
   if (Buffer.byteLength(whole) <= PART_BYTES) return { 'mcp-tools.md': whole };
