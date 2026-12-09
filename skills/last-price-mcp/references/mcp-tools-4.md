@@ -7,6 +7,61 @@ Index: [mcp-tools.md](mcp-tools.md).
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
+## `update_handover_business`
+
+Change a Handover business's page with its owner: name, tagline, about, look, items (the whole list, replaced), and licences_confirmed once the owner holds the licences the notes name or will before… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** **destructive**
+- **REST:** `/api/handover/businesses/{id}`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+| `name` | string | The business's name. |
+| `tagline` | string | One line under the name. |
+| `about` | string | A paragraph about the business. |
+| `look` | `market` / `night` / `sun` | The page's look. |
+| `items` | array | Every item on the page, replacing the list. |
+| `licences_confirmed` | boolean | true once the owner holds the licences the notes name, or will before selling. |
+| `monthly_fee` | number | The monthly fee after the 90 free days, in the business's currency. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `publish_handover_business`
+
+Handover, step 3: put a draft business live and hand it over. Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "publish_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses/{id}/publish`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `get_handover_pack`
+
+Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
+- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/handover/businesses/{id}/pack`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
 ## `list_handover_businesses`
 
 List the businesses your workspace built with Handover, newest first: each one's name, owner, page address, whether it is a draft or live, and its plan (90 days free, then the monthly fee). Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
@@ -483,12 +538,13 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `check_agent_readiness`
 
-Run the free agent-ready check on a store: pass url, the store address. It reports whether shopping agents can check out, whether bot blocking is in the way and whether margin survives an agent's cut.
+Run the free agent-ready check on a store: pass url, the store address. It reports whether shopping agents can check out, whether bot blocking is in the way and whether margin survives an agent's cut. It fetches the store, so it is limited per address and answers 404 while the check is not released. Public: needs no credential.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "check_agent_readiness", "arguments": {...}}`
 - **Access:** no key needed (answers from a public demo without one; a key gives your own workspace)
 - **Behaviour:** read-only, reaches outside Last Price
 - **REST:** `/api/public/agent-ready-check`
+- **Errors and cautions:** It fetches the store, so it is limited per address and answers 404 while the check is not released.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
@@ -512,12 +568,13 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `simulate_agent_cut`
 
-Simulate how much of a sale to offer an agent platform (a shopping agent or agent marketplace that charges sellers a cut) if it ranks sellers partly by the cut they pay. Needs a Last Price credential with routing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Simulate how much of a sale to offer an agent platform (a shopping agent or agent marketplace that charges sellers a cut) if it ranks sellers partly by the cut they pay. No platform publishes such a ranking, so this is a simulation under your assumption (visibility_per_point_pct: percent more channel sales per extra point of cut), also run at half, double and zero of it. Returns the profit at each cut, the recommended cut, the cut with the smallest worst case, the break-even, and a channel rate ready for PUT /api/channel-rates. Changes nothing. Answers 404 until the cut advisor is switched on for your workspace. Needs a Last Price credential with routing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "simulate_agent_cut", "arguments": {...}}`
 - **Access:** key, routing read scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/cut-advisor`
+- **Errors and cautions:** Answers 404 until the cut advisor is switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
@@ -525,14 +582,14 @@ Simulate how much of a sale to offer an agent platform (a shopping agent or agen
 | `unit_cost` **(required)** | number | What one unit costs you, same currency. |
 | `current_cut_pct` **(required)** | number | The cut the channel takes today, in percent. |
 | `base_units` **(required)** | number | Units sold through the channel per period at the current cut. |
-| `visibility_per_point_pct` | number | Your assumption: percent more channel sales per extra point of cut. |
-| `passed_on_pct` | number | How much of the cut is added to the price, in percent. |
-| `price_elasticity` | number | How channel buyers respond to price. |
-| `max_visibility_change_pct` | number | Most ranking can move channel sales, in percent either way. |
-| `min_cut_pct` | number | Lowest cut to try. |
-| `max_cut_pct` | number | Highest cut to try. |
-| `step_pct` | number | Gap between the cuts tried. |
-| `channel` | string | The channel name, as you save it in channel rates (e.g. |
+| `visibility_per_point_pct` | number | Your assumption: percent more channel sales per extra point of cut. Defaults to 2. |
+| `passed_on_pct` | number | How much of the cut is added to the price, in percent. Defaults to 100. |
+| `price_elasticity` | number | How channel buyers respond to price. Defaults to -1.5. |
+| `max_visibility_change_pct` | number | Most ranking can move channel sales, in percent either way. Defaults to 100. |
+| `min_cut_pct` | number | Lowest cut to try. Defaults to 2.5 (or the current cut, if lower). |
+| `max_cut_pct` | number | Highest cut to try. Defaults to 30 (or the current cut, if higher). |
+| `step_pct` | number | Gap between the cuts tried. Defaults to 0.5. |
+| `channel` | string | The channel name, as you save it in channel rates (e.g. instinct). |
 | `currency` | string | ISO 4217 code of price and unit_cost, echoed back. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
