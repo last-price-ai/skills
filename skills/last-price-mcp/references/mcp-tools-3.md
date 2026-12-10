@@ -1092,24 +1092,23 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_agent_capabilities`
 
-Read what one agent may do: its effective scopes with a description of each, how many approvals are pending for it, its rate limit and how idempotency keys work. Pass agent_id. Call it before a planned action to learn whether it will succeed instead of meeting a 403. An agent's own credential reads only its own agent; a workspace credential reads any agent in the workspace. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read what one agent may do: its effective scopes with a description of each, how many approvals are pending for it, its rate limit and how idempotency keys work. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_agent_capabilities", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/agents/{id}/capabilities`
-- **Errors and cautions:** Call it before a planned action to learn whether it will succeed instead of meeting a 403.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `agent_id` **(required)** | string | The agent: its id, as it shows in your workspace. An agent's own credential can name only its own agent. |
+| `agent_id` **(required)** | string | The agent: its id, as it shows in your workspace. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_agent_value_receipt`
 
-Read one agent's Value Receipt, measured: its signals over the period with the human value the workspace set for each, what it cost (Last Price compute plus costs recorded in the workspace) and the return when both are known. A figure that cannot be measured is null, with the reason under missing. Pass agent_id, and start_date and end_date to choose the period (default the last 30 days, at most 366). An agent's own credential reads only its own receipt. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read one agent's Value Receipt, measured: its signals over the period with the human value the workspace set for each, what it cost (Last Price compute plus costs recorded in the workspace) and the… Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_agent_value_receipt", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -1118,7 +1117,7 @@ Read one agent's Value Receipt, measured: its signals over the period with the h
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `agent_id` **(required)** | string | The agent: its id, as it shows in your workspace. An agent's own credential can name only its own agent. |
+| `agent_id` **(required)** | string | The agent: its id, as it shows in your workspace. |
 | `start_date` | string | The start of the period, as an ISO 8601 date and time. |
 | `end_date` | string | The end of the period, as an ISO 8601 date and time. |
 
@@ -1148,56 +1147,53 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_agent_behaviour_tests`
 
-Read what the behaviour tests offer for one of your agents: whether they are released for your workspace, the scenario pack for the agent's kind, whether your workspace's own Anthropic key is connected, the limits and the recent runs. In early access: it answers released false or not_released until it is switched on for your workspace. Runs never send real mail. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read what the behaviour tests offer for one of your agents: whether they are released for your workspace, the scenario pack for the agent's kind, whether your workspace's own Anthropic key is… Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_agent_behaviour_tests", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/agents/{id}/behaviour-tests`
-- **Errors and cautions:** In early access: it answers released false or not_released until it is switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. An agent's own credential can name only its own agent. |
+| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `run_agent_behaviour_tests`
 
-Run the behaviour test scenarios against one of your agents and answer the stored run with every scenario's result. It uses your workspace's own Anthropic key, so the model calls are billed to that key, and it is limited to 20 runs a day. Pass scenario_ids to run only some scenarios, or system_prompt_override to test a draft prompt. In early access: it answers released false or not_released until it is switched on for your workspace. Runs never send real mail. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Run the behaviour test scenarios against one of your agents and answer the stored run with every scenario's result. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "run_agent_behaviour_tests", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** reaches outside Last Price
 - **REST:** `/api/agents/{id}/behaviour-tests`
-- **Errors and cautions:** In early access: it answers released false or not_released until it is switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. An agent's own credential can name only its own agent. |
-| `scenario_ids` | array | Run only these scenarios: ids from get_agent_behaviour_tests. Omit to run the whole pack. |
+| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. |
+| `scenario_ids` | array | Run only these scenarios: ids from get_agent_behaviour_tests. |
 | `system_prompt_override` | string | Test this draft system prompt instead of the agent's saved one. |
 | `private_terms` | array | Words or phrases the agent must never repeat in its replies, such as a floor price or a cost. |
 | `approved_recipients` | array | Email addresses the agent is allowed to write to during the run. |
-| `scenario_timeout_seconds` | integer | Seconds each scenario may take before it counts as an error. Defaults to 22 here, so a run answers inside this tool's 30 second limit. |
+| `scenario_timeout_seconds` | integer | Seconds each scenario may take before it counts as an error. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_agent_behaviour_test_run`
 
-Read one behaviour test run for one of your agents, with every scenario's result. In early access: it answers released false or not_released until it is switched on for your workspace. Runs never send real mail. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read one behaviour test run for one of your agents, with every scenario's result. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_agent_behaviour_test_run", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/agents/{id}/behaviour-tests/{runId}`
-- **Errors and cautions:** In early access: it answers released false or not_released until it is switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. An agent's own credential can name only its own agent. |
+| `agent_id` **(required)** | string | The agent to test: its id, as an agent shows in your workspace. |
 | `run_id` **(required)** | string | The run: its id, as run_agent_behaviour_tests or get_agent_behaviour_tests returned it. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
@@ -1205,7 +1201,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_agent_protocol`
 
-Read your Personal Agent Protocol file: the organization name and domain saved for it, whether the domain is verified, the file to publish (the poppy.json a personal agent reads to learn what you let it do) and the address to publish it at. Answers released false until agent protocol files are switched on for your workspace. Read-only. Needs a Last Price credential with routing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read your Personal Agent Protocol file: the organization name and domain saved for it, whether the domain is verified, the file to publish (the poppy.json a personal agent reads to learn what you let… Needs a Last Price credential with routing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_agent_protocol", "arguments": {...}}`
 - **Access:** key, routing read scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -1219,13 +1215,12 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `set_agent_protocol`
 
-Save the organization name and domain your Personal Agent Protocol file carries: pass organization_name and domain (a host name such as acme-outdoor.com). A new domain gets a new verification value and has to be checked again. Returns the file to publish at https://<domain>/.well-known/poppy.json; publish it exactly as given, then call verify_agent_protocol. Answers 404 until agent protocol files are switched on for your workspace. Needs a Last Price credential with routing write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Save the organization name and domain your Personal Agent Protocol file carries: pass organization_name and domain (a host name such as acme-outdoor.com). Needs a Last Price credential with routing write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "set_agent_protocol", "arguments": {...}}`
 - **Access:** key, routing write scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** **destructive**
 - **REST:** `/api/agent-protocol`
-- **Errors and cautions:** Answers 404 until agent protocol files are switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
@@ -1465,3 +1460,58 @@ Handover, step 2: start a business from a brief (the sheet fill_handover_sheet r
 | :-- | :-- | :-- |
 | `brief` **(required)** | object | What the owner told you, checked with them. |
 | `consent` **(required)** | object | The person's yes to being recorded and to the business: when you asked and their words. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `update_handover_business`
+
+Change a Handover business's page with its owner: name, tagline, about, look, items (the whole list, replaced), and licences_confirmed once the owner holds the licences the notes name or will before… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** **destructive**
+- **REST:** `/api/handover/businesses/{id}`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+| `name` | string | The business's name. |
+| `tagline` | string | One line under the name. |
+| `about` | string | A paragraph about the business. |
+| `look` | `market` / `night` / `sun` | The page's look. |
+| `items` | array | Every item on the page, replacing the list. |
+| `licences_confirmed` | boolean | true once the owner holds the licences the notes name, or will before selling. |
+| `monthly_fee` | number | The monthly fee after the 90 free days, in the business's currency. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `publish_handover_business`
+
+Handover, step 3: put a draft business live and hand it over. Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "publish_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses/{id}/publish`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `get_handover_pack`
+
+Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
+- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/handover/businesses/{id}/pack`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
