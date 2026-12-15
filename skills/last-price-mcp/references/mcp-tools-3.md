@@ -174,7 +174,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `list_costs`
 
-List the costs recorded in your workspace, newest first: what each was for, its amount, currency and the agent or customer it belongs to. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+List the costs recorded in your workspace, newest first: what each was for, its amount, currency and the agent or customer it belongs to. Filter by customer_id and by start_date and end_date, and page with limit and offset. Read-only. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_costs", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -185,7 +185,7 @@ List the costs recorded in your workspace, newest first: what each was for, its 
 | `customer_id` | string | The customer: its id, as it shows in your workspace. |
 | `start_date` | string | The start of the period, as an ISO 8601 date and time. |
 | `end_date` | string | The end of the period, as an ISO 8601 date and time. |
-| `limit` | integer | How many to return. |
+| `limit` | integer | How many to return. Defaults to 100. |
 | `offset` | integer | How many to skip, for the next page. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
@@ -215,7 +215,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_cost_analytics`
 
-Total the costs recorded in your workspace over a period, grouped by day (the default), week, month, agent, customer or type: count, total, average, smallest and largest amount for each group and… Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Total the costs recorded in your workspace over a period, grouped by day (the default), week, month, agent, customer or type: count, total, average, smallest and largest amount for each group and currency, and overall totals. Pass start_date and end_date to choose the period. Read-only. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_cost_analytics", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -225,7 +225,7 @@ Total the costs recorded in your workspace over a period, grouped by day (the de
 | :-- | :-- | :-- |
 | `start_date` | string | The start of the period, as an ISO 8601 date and time. |
 | `end_date` | string | The end of the period, as an ISO 8601 date and time. |
-| `group_by` | `day` / `week` / `month` / `agent` / `customer` / `type` | How to group. |
+| `group_by` | `day` / `week` / `month` / `agent` / `customer` / `type` | How to group. Defaults to day. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
@@ -590,34 +590,34 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `create_marketplace_listing`
 
-List one of your functions on the marketplace: pass function_id, and optionally is_public (default false), commission_rate (default 0.30), min_payout_threshold (default 50) and payout_currency… Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+List one of your functions on the marketplace: pass function_id, and optionally is_public (default false), commission_rate (default 0.30), min_payout_threshold (default 50) and payout_currency (default USD). A listing made public is reviewed first; a function that fails the review is saved private and the refusal carries the report. Where payouts go is set by a person, not by this tool. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_marketplace_listing", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** changes data
 - **REST:** `/api/marketplace/listings`
-- **Errors and cautions:** List one of your functions on the marketplace: pass function_id, and optionally is_public (default false), commission_rate (default 0.30), min_payout_threshold (default 50) and payout_currency… Needs a claimed Last Price credential.
+- **Errors and cautions:** A listing made public is reviewed first; a function that fails the review is saved private and the refusal carries the report. Needs a claimed Last Price credential.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `function_id` **(required)** | string | The pricing function UUID: id on a list_functions result. |
-| `is_public` | boolean | List it publicly. |
-| `commission_rate` | number | The share of each sale the marketplace keeps. |
-| `min_payout_threshold` | number | The least balance that is paid out. |
-| `payout_currency` | string | The currency payouts are made in. |
+| `is_public` | boolean | List it publicly. Defaults to false. |
+| `commission_rate` | number | The share of each sale the marketplace keeps. Defaults to 0.30. |
+| `min_payout_threshold` | number | The least balance that is paid out. Defaults to 50. |
+| `payout_currency` | string | The currency payouts are made in. Defaults to USD. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `update_marketplace_listing`
 
-Change one of your marketplace listings: pass listing_id and at least one of is_public, commission_rate and min_payout_threshold. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Change one of your marketplace listings: pass listing_id and at least one of is_public, commission_rate and min_payout_threshold. Making a private listing public runs the marketplace review first; a function that fails it stays as it was and the refusal carries the report. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_marketplace_listing", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** **destructive**
 - **REST:** `/api/marketplace/listings/{listingId}`
-- **Errors and cautions:** Needs a claimed Last Price credential.
+- **Errors and cautions:** Making a private listing public runs the marketplace review first; a function that fails it stays as it was and the refusal carries the report. Needs a claimed Last Price credential.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
@@ -631,7 +631,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `delete_marketplace_listing`
 
-Remove one of your marketplace listings: pass listing_id. The function stays; it is no longer listed. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Remove one of your marketplace listings: pass listing_id. The function stays; it is no longer listed. Only the owner can remove a listing. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "delete_marketplace_listing", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -693,7 +693,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `get_marketplace_earnings`
 
-Read the payout ledger for the functions you own on the marketplace: what each call earned, its commission and its payout status. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read the payout ledger for the functions you own on the marketplace: what each call earned, its commission and its payout status. Filter by payout_status and page with limit and offset. Read-only. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_marketplace_earnings", "arguments": {...}}`
 - **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -702,7 +702,7 @@ Read the payout ledger for the functions you own on the marketplace: what each c
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `payout_status` | string | Only entries with this payout status. |
-| `limit` | integer | How many to return. |
+| `limit` | integer | How many to return. Defaults to 50. |
 | `offset` | integer | How many to skip, for the next page. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
@@ -1126,19 +1126,19 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `estimate_task_cost`
 
-Estimate what a task would cost to do by people across countries: pass task_description and countries (names or ISO codes), and optionally currency (default EUR), complexity (low, medium or high) and… Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Estimate what a task would cost to do by people across countries: pass task_description and countries (names or ISO codes), and optionally currency (default EUR), complexity (low, medium or high) and estimated_time_minutes. It makes a model call, billed to your provider key when you set one and to the platform's otherwise. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "estimate_task_cost", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/agents/{id}`
-- **Errors and cautions:** Estimate what a task would cost to do by people across countries: pass task_description and countries (names or ISO codes), and optionally currency (default EUR), complexity (low, medium or high) and… Needs a claimed Last Price credential.
+- **Errors and cautions:** Needs a claimed Last Price credential.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `task_description` **(required)** | string | The task to estimate. |
 | `countries` **(required)** | array | The countries to estimate for, as names or ISO codes. |
-| `currency` | string | The currency to show costs in. |
+| `currency` | string | The currency to show costs in. Defaults to EUR. |
 | `complexity` | `low` / `medium` / `high` | How hard the task is. |
 | `estimated_time_minutes` | number | How long the task takes one person, in minutes. |
 
@@ -1495,22 +1495,6 @@ Handover, step 3: put a draft business live and hand it over. Needs a Last Price
 - **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** changes data
 - **REST:** `/api/handover/businesses/{id}/publish`
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `get_handover_pack`
-
-Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
-- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-- **REST:** `/api/handover/businesses/{id}/pack`
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
