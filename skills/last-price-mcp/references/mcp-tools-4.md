@@ -7,22 +7,6 @@ Index: [mcp-tools.md](mcp-tools.md).
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
-## `get_handover_pack`
-
-Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
-- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-- **REST:** `/api/handover/businesses/{id}/pack`
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
 ## `list_handover_businesses`
 
 List the businesses your workspace built with Handover, newest first: each one's name, owner, page address, whether it is a draft or live, and its plan (90 days free, then the monthly fee). Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
@@ -570,14 +554,14 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `estimate_plan_cost`
 
-Price a whole plan of catalog steps before you dispatch any of it: pass plan (units of work, and optionally replicates, answers_expected and compare_units) and steps, each with name and unit_price plus, where they apply, charge (per_unit, per_batch, once, or per_hour for a machine rented by the clock, where unit_price is the hourly rate), batch_size, setup_fee, units, reuse_price and reusable_units (on a step charged per unit, since a batch price is not a price per unit) lead_days, pass_rate (the share of attempts that pass your check; failed ones are run again) and options (other ways to do the same step, each with name, unit_price and optionally pass_rate and setup_fee, such as a cheap model following a plan a dearer one wrote, or renting the machine by the hour instead of paying per generation). A per_hour step or option takes minutes_per_unit (busy minutes per attempt) and optionally start_minutes (boot, billed each start), billing_minutes (1/60 is per second, 1 per minute, 60 hourly), minimum_minutes and idle_stop_minutes; a step also takes waits_minutes (each wait for an answer while the machine is rented) and left_running. Rented lines answer where the billed minutes went, what waiting cost, and the longest wait worth keeping the machine up for. It answers the total, what grows with the work against what is charged once, what failed attempts cost, the cost per unit and per answer, the same plan costed at other sizes, and the savings still on the table: fill the batch you already bought, spread a set-up fee over more work, re-use what an earlier plan paid for, or do a step the cheaper way when it costs less per unit that passes, or ask your questions before renting a machine that bills while it waits. Arithmetic over the prices you send, so nothing is quoted or ordered. Public: needs no credential.
+Price a whole plan of catalog steps before you dispatch any of it: pass plan (units of work, and optionally replicates, answers_expected and compare_units) and steps, each with name and unit_price…
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "estimate_plan_cost", "arguments": {...}}`
-- **Access:** no key
+- **Access:** key
 - **Behaviour:** read-only
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `plan` **(required)** | object |  |
 | `steps` **(required)** | array | The catalog steps the plan uses, in the order they run. |
-| `currency` | string | The currency the prices are in. Defaults to USD. |
+| `currency` | string | The currency the prices are in. |

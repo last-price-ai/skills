@@ -89,7 +89,7 @@ Read the public pricing-function leaderboard: the functions the community uses m
 
 ## `get_marketplace_earnings`
 
-Read the payout ledger for the functions you own on the marketplace: what each call earned, its commission and its payout status. Filter by payout_status and page with limit and offset. Read-only. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Read the payout ledger for the functions you own on the marketplace: what each call earned, its commission and its payout status. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_marketplace_earnings", "arguments": {...}}`
 - **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -98,5 +98,5 @@ Read the payout ledger for the functions you own on the marketplace: what each c
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `payout_status` | string | Only entries with this payout status. |
-| `limit` | integer | How many to return. Defaults to 50. |
+| `limit` | integer | How many to return. |
 | `offset` | integer | How many to skip, for the next page. |

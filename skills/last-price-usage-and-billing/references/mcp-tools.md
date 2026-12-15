@@ -98,7 +98,7 @@ Get receipts for many of your workspace's priced calls at once, as one statement
 
 ## `list_costs`
 
-List the costs recorded in your workspace, newest first: what each was for, its amount, currency and the agent or customer it belongs to. Filter by customer_id and by start_date and end_date, and page with limit and offset. Read-only. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+List the costs recorded in your workspace, newest first: what each was for, its amount, currency and the agent or customer it belongs to. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_costs", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -109,12 +109,12 @@ List the costs recorded in your workspace, newest first: what each was for, its 
 | `customer_id` | string | The customer: its id, as it shows in your workspace. |
 | `start_date` | string | The start of the period, as an ISO 8601 date and time. |
 | `end_date` | string | The end of the period, as an ISO 8601 date and time. |
-| `limit` | integer | How many to return. Defaults to 100. |
+| `limit` | integer | How many to return. |
 | `offset` | integer | How many to skip, for the next page. |
 
 ## `get_cost_analytics`
 
-Total the costs recorded in your workspace over a period, grouped by day (the default), week, month, agent, customer or type: count, total, average, smallest and largest amount for each group and currency, and overall totals. Pass start_date and end_date to choose the period. Read-only. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Total the costs recorded in your workspace over a period, grouped by day (the default), week, month, agent, customer or type: count, total, average, smallest and largest amount for each group and… Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_cost_analytics", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -124,7 +124,7 @@ Total the costs recorded in your workspace over a period, grouped by day (the de
 | :-- | :-- | :-- |
 | `start_date` | string | The start of the period, as an ISO 8601 date and time. |
 | `end_date` | string | The end of the period, as an ISO 8601 date and time. |
-| `group_by` | `day` / `week` / `month` / `agent` / `customer` / `type` | How to group. Defaults to day. |
+| `group_by` | `day` / `week` / `month` / `agent` / `customer` / `type` | How to group. |
 
 ## `list_usage_signals`
 
