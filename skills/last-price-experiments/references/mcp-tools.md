@@ -147,11 +147,12 @@ How should traffic be split next between price variants? Send the trials and con
 
 ## `promote_experiment_winner`
 
-Promote an experiment's winning variant: the experiment ends and every user then gets that variant's price, from the experiment pricing API and from the Elo A/B test built-in. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Promote an experiment's winning variant: the experiment ends and every user then gets that variant's price, from the experiment pricing API and from the Elo A/B test built-in. The results are kept. Answers 404 not_released where this is not released for your workspace. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "promote_experiment_winner", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** **destructive**
+- **Errors and cautions:** Answers 404 not_released where this is not released for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
