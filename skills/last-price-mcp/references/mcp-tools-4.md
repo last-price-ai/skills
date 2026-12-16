@@ -7,6 +7,95 @@ Index: [mcp-tools.md](mcp-tools.md).
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
+## `fill_handover_sheet`
+
+Handover, step 1: while you talk with someone about the business they would like to own (a driver, a stall, a barber), send the conversation so far as transcript and the sheet as it stands, and get… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "fill_handover_sheet", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** reaches outside Last Price
+- **REST:** `/api/handover/sheet`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `transcript` **(required)** | string | The conversation so far, as text. |
+| `sheet` | object | The sheet as it stands, as the last call returned it; leave out on the first call. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `create_handover_business`
+
+Handover, step 2: start a business from a brief (the sheet fill_handover_sheet returned, completed) and the person's consent (when you asked and the words they said yes with). Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `brief` **(required)** | object | What the owner told you, checked with them. |
+| `consent` **(required)** | object | The person's yes to being recorded and to the business: when you asked and their words. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `update_handover_business`
+
+Change a Handover business's page with its owner: name, tagline, about, look, items (the whole list, replaced), and licences_confirmed once the owner holds the licences the notes name or will before… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** **destructive**
+- **REST:** `/api/handover/businesses/{id}`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+| `name` | string | The business's name. |
+| `tagline` | string | One line under the name. |
+| `about` | string | A paragraph about the business. |
+| `look` | `market` / `night` / `sun` | The page's look. |
+| `items` | array | Every item on the page, replacing the list. |
+| `licences_confirmed` | boolean | true once the owner holds the licences the notes name, or will before selling. |
+| `monthly_fee` | number | The monthly fee after the 90 free days, in the business's currency. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `publish_handover_business`
+
+Handover, step 3: put a draft business live and hand it over. Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "publish_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses/{id}/publish`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `get_handover_pack`
+
+Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
+- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/handover/businesses/{id}/pack`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
 ## `list_handover_businesses`
 
 List the businesses your workspace built with Handover, newest first: each one's name, owner, page address, whether it is a draft or live, and its plan (90 days free, then the monthly fee). Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.

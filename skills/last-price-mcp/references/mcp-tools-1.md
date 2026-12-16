@@ -499,21 +499,22 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `price_from_capture`
 
-Price an item from what you have about it, the way a person would look at it: send photos, screenshots, PDFs, product page links, a description or a barcode in artifacts and get one price with its… Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Price an item from what you have about it, the way a person would look at it: send photos, screenshots, PDFs, product page links, a description or a barcode in artifacts and get one price with its range, what the item is and its condition, any prices read off the attachments, and a write-up for your side of the sale: a listing to post with the price when selling, or a message to the seller with your opening offer filled in when buying. side says which (selling by default); the value is the same either way, and the range reads as quick sale to top of range for a seller and opening offer to most to pay for a buyer. current_price is the price you have in mind: it is compared with the estimate, never used as it. No item recognized means no price (computed_price null, confidence 0), never a guess. Where market prices are on, the item is also looked up online: with at least 3 pages showing a price, the price is what it sold for (or, short of sold prices, what it is listed at), and market_evidence in valuation shows the search, how many sold and listed prices were found, their low, median and high, each page with its price, and the estimate from what was sent; with fewer pages the price stays that estimate and market_evidence says so. Show the person the pages. With a price, share_url is a public link to a card showing it, to send to the person or post with the listing. The answer also says what each detail did to the price (a scratch took 11 off, the box added 8), adding up to it; correct a detail and price again to steer it. check_id is its place in the workspace's price history (list_price_checks, get_price_check) where that is kept. A photo or PDF goes as base64 with its mime_type, or as a public http or https link to the file; the hosted MCP endpoint takes requests up to 64 KB, so send larger photos as links. A photo on disk with no link: with a shell, upload it in one command instead, with the same answer: curl -X POST https://api.last-price.ai/api/price-router/pipelines -H "x-api-key: YOUR_KEY" -F photo=@item.jpg, adding -F photo=@another.jpg, -F file=@receipt.pdf, -F text="...", -F side=buying or -F current_price=120 as needed (about 4 MB per request in all). In a chat app that hands attached files to tools (ChatGPT), a photo or PDF the person attached goes in photo or file as it arrives. One model call reads everything (your workspace's own Anthropic key when it has one), so allow up to 30 seconds; it is recorded as model usage, not drawn from your balance, and changes no price or setting. Until it is switched on for your workspace it answers 501. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "price_from_capture", "arguments": {...}}`
 - **Access:** key, price compute scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** reaches outside Last Price
+- **Errors and cautions:** Until it is switched on for your workspace it answers 501.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `artifacts` | array | What you have about the item, one entry each, at most 12. |
-| `product_name` | string | What the item is, if you know. |
-| `current_price` | number | The price you have in mind (an asking price, or what you hope to pay). |
-| `currency` | string | Three-letter currency code for the price. |
+| `artifacts` | array | What you have about the item, one entry each, at most 12. Needed unless photo or file is sent. |
+| `product_name` | string | What the item is, if you know. Helps when the photos are unclear. |
+| `current_price` | number | The price you have in mind (an asking price, or what you hope to pay). Compared with the estimate, never used as it. |
+| `currency` | string | Three-letter currency code for the price. Defaults to USD. |
 | `side` | `selling` / `buying` | selling (the default) gets a listing; buying gets a message to the seller with your opening offer. |
-| `signals` | object | Optional capture signals the person explicitly allowed. |
-| `photo` | object | A photo the person attached in the chat, passed by the app as a file reference (file_id and… |
+| `signals` | object | Optional capture signals the person explicitly allowed. Only groups in consent.facets are read, while capture-signals is enabled. Never collect device or location data without their consent. |
+| `photo` | object | A photo the person attached in the chat, passed by the app as a file reference (file_id and download_url). Downloaded on our side. |
 | `file` | object | A PDF (or another photo) the person attached in the chat, passed the same way as photo. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
@@ -1486,40 +1487,3 @@ Train a new version of a demand model on your workspace's own quote outcomes (re
 | :-- | :-- | :-- |
 | `model_id` **(required)** | string | The hosted model's id: id on a list_hosted_models result. |
 | `promote` | `never` / `always` / `if_better` | Whether the new version becomes active. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `upload_hosted_model_version`
-
-Upload a model trained anywhere as a new version of a hosted model: the ONNX file as base64 (at most 4 MiB) and the spec that maps request fields to its inputs. Needs a Last Price credential with function publish scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "upload_hosted_model_version", "arguments": {...}}`
-- **Access:** key, function publish scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** changes data
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `model_id` **(required)** | string | The hosted model's id: id on a list_hosted_models result. |
-| `artifact_base64` **(required)** | string | The .onnx file, base64 encoded. |
-| `spec` **(required)** | object | How request fields become the model's inputs. |
-| `notes` | string | Optional notes kept with the version. |
-| `promote` | boolean | Make it the active version at once. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `predict_with_hosted_model`
-
-Try a hosted model on a request context before (or after) promoting a version: the price it would give, and what the model said (a demand model's chance of a sale and elasticity, or a price model's… Needs a Last Price credential with function test scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "predict_with_hosted_model", "arguments": {...}}`
-- **Access:** key, function test scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `model_id` **(required)** | string | The hosted model's id: id on a list_hosted_models result. |
-| `version` | integer | The version to try. |
-| `context` **(required)** | object | The request context to price, as compute_price takes it. |
-| `constraints` | object | Optional limits on the price. |
