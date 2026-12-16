@@ -15,6 +15,12 @@
 // through those two. The catalogue is then what `search_tools` with no query
 // names, and each unlisted tool's definition comes from `search_tools` with its
 // name as the query, so an unlisted tool is not reported as gone.
+// A live read is confirmed before it counts as drift: every tool whose
+// reference text would change is read again (CONFIRM_READS more times, for up
+// to CONFIRM_MAX tools). If any read disagrees, the run reports UNSTABLE,
+// changes nothing and exits 0, so no pull request flips the text back and
+// forth while production answers two ways (skills #43 to #48: a cold server
+// instance answered some searches as the lean profile).
 // Point it elsewhere with --tools <file.json> and --openapi <file.json>, or
 // LASTPRICE_MCP_URL and LASTPRICE_OPENAPI_URL. Node 18 or later, no dependencies.
 
@@ -114,6 +120,39 @@ async function liveTools() {
   const names = new Set(tools.map((t) => t.name));
   if (!CODE_MODE_TOOLS.every((n) => names.has(n))) return { tools, unresolved: [] };
   return codeModeCatalog(tools, init.sessionId);
+}
+
+// How a definition is compared between reads: only what the references print.
+const CONFIRM_READS = 2;
+const CONFIRM_MAX = 20;
+const shape = (tool) => JSON.stringify({ description: tool?.description ?? null, inputSchema: tool?.inputSchema ?? null, annotations: tool?.annotations ?? null });
+
+// Reads each named tool again through `search_tools` and returns the names
+// whose definition is not the same on every read. Each read opens its own
+// session, so it is answered as a fresh client would be.
+async function unstableTools(names, byName) {
+  const unstable = new Set();
+  for (let read = 0; read < CONFIRM_READS; read++) {
+    const init = await rpc('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'lastprice-skill-pack-sync', version: '1' } });
+    for (const name of names) {
+      if (unstable.has(name)) continue;
+      const answer = await searchTools({ query: name, limit: 10 }, init.sessionId);
+      const again = (answer.tools ?? []).find((t) => t.name === name);
+      if (!again || shape(again) !== shape(byName.get(name))) unstable.add(name);
+    }
+  }
+  return [...unstable];
+}
+
+// The section each existing reference file holds per tool, by tool name.
+function sectionsIn(text) {
+  const out = new Map();
+  const parts = text.split(/^(?=## `[a-z0-9_]+`$)/m);
+  for (const part of parts) {
+    const name = part.match(/^## `([a-z0-9_]+)`$/m)?.[1];
+    if (name) out.set(name, part.trim());
+  }
+  return out;
 }
 
 // A --tools file is a tools/list array, or { tools, unresolved } as written by
@@ -228,7 +267,9 @@ function referenceFiles(skill, names, byName, paths) {
   if (Buffer.byteLength(whole) <= PART_BYTES) return { 'mcp-tools.md': whole };
   const parts = [];
   for (const name of names) {
-    const section = referenceFor(skill, [name], byName, paths).split('\n').slice(7).join('\n');
+    // Only the tool's own section: the header above it is the index's.
+    const whole1 = referenceFor(skill, [name], byName, paths);
+    const section = whole1.slice(whole1.indexOf(`## \`${name}\``));
     const last = parts[parts.length - 1];
     if (last && Buffer.byteLength(last.text) + Buffer.byteLength(section) < PART_BYTES) {
       last.text += '\n' + section;
@@ -324,7 +365,41 @@ for (const dir of readdirSync(skillDir)) {
   }
 }
 
-// 5. Regenerate (or compare) the references.
+// 5. Confirm a live read before it counts: re-read every tool whose
+//    reference section would change, and stop if the reads disagree.
+if (!flag('--tools')) {
+  const changed = new Set();
+  for (const [skill, names] of Object.entries(skills)) {
+    const refDir = join(skillDir, skill, 'references');
+    const old = new Map();
+    if (existsSync(refDir)) {
+      for (const f of readdirSync(refDir).filter((f) => /^mcp-tools(-\d+)?\.md$/.test(f))) {
+        for (const [n, text] of sectionsIn(readFileSync(join(refDir, f), 'utf8'))) old.set(n, text);
+      }
+    }
+    for (const name of names) {
+      if (byName.get(name)?.unresolved) continue;
+      const next = sectionsIn(referenceFor(skill, [name], byName, paths)).get(name);
+      if (old.get(name) !== next) changed.add(name);
+    }
+  }
+  if (changed.size > 0) {
+    const all = [...changed].sort();
+    // Spread the re-reads over the whole set when it is larger than the cap.
+    const step = Math.max(1, Math.ceil(all.length / CONFIRM_MAX));
+    const sample = all.filter((_, i) => i % step === 0).slice(0, CONFIRM_MAX);
+    const unstable = await unstableTools(sample, byName);
+    console.error(`confirm: ${changed.size} tools would change; re-read ${sample.length} of them ${CONFIRM_READS} more times; ${unstable.length} disagreed`);
+    if (unstable.length > 0) {
+      console.log(`${byName.size} tools, ${specPaths.length} API paths, ${Object.keys(skills).length} skills`);
+      for (const name of unstable) console.log(`UNSTABLE ${name}: the live API answered its definition differently on another read`);
+      console.log('UNSTABLE the live API does not answer the same definitions twice, so nothing was changed and no drift is reported; the next run checks again');
+      process.exit(0);
+    }
+  }
+}
+
+// 6. Regenerate (or compare) the references.
 for (const [skill, names] of Object.entries(skills)) {
   if (names.length === 0) continue;
   const refDir = join(skillDir, skill, 'references');
