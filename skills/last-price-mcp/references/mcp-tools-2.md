@@ -7,44 +7,6 @@ Index: [mcp-tools.md](mcp-tools.md).
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
-## `upload_hosted_model_version`
-
-Upload a model trained anywhere as a new version of a hosted model: the ONNX file as base64 (at most 4 MiB) and the spec that maps request fields to its inputs. It is checked before it is stored: it must parse, use only operators the hosted runtime runs (scikit-learn, XGBoost and LightGBM tree ensembles, linear models, small neural networks), take as many inputs as the spec lists, and give a finite answer of the right shape on a test row; otherwise it answers 422 naming the problem. Stored as a candidate unless promote is true. The hosted MCP endpoint (/api/mcp/rpc) takes requests of at most 64 KiB, so send a larger file with the stdio server, the tool packages or POST /api/hosted-models/{model_id}/versions. Answers 404 not_released while hosted models (the hosted-pricing-models release) are not switched on for your workspace. Needs a Last Price credential with function publish scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "upload_hosted_model_version", "arguments": {...}}`
-- **Access:** key, function publish scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** changes data
-- **Errors and cautions:** It is checked before it is stored: it must parse, use only operators the hosted runtime runs (scikit-learn, XGBoost and LightGBM tree ensembles, linear models, small neural networks), take as many inputs as the spec lists, and give a finite answer of the right shape on a test row; otherwise it answers 422 naming the problem. Answers 404 not_released while hosted models (the hosted-pricing-models release) are not switched on for your workspace.
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `model_id` **(required)** | string | The hosted model's id: id on a list_hosted_models result. |
-| `artifact_base64` **(required)** | string | The .onnx file, base64 encoded. At most 4 MiB before encoding. |
-| `spec` **(required)** | object | How request fields become the model's inputs. |
-| `notes` | string | Optional notes kept with the version. |
-| `promote` | boolean | Make it the active version at once. Defaults to false: stored as a candidate. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `predict_with_hosted_model`
-
-Try a hosted model on a request context before (or after) promoting a version: the price it would give, and what the model said (a demand model's chance of a sale and elasticity, or a price model's… Needs a Last Price credential with function test scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "predict_with_hosted_model", "arguments": {...}}`
-- **Access:** key, function test scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `model_id` **(required)** | string | The hosted model's id: id on a list_hosted_models result. |
-| `version` | integer | The version to try. |
-| `context` **(required)** | object | The request context to price, as compute_price takes it. |
-| `constraints` | object | Optional limits on the price. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
 ## `promote_hosted_model_version`
 
 Make a version of a hosted model the active one: the next call to every function that runs this model uses it, with no change to callers. Needs a Last Price credential with function publish scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
@@ -531,7 +493,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `create_commerce_connector`
 
-Link a store to the commerce pipeline: platform is one of the platforms list_commerce_connectors offers. Store credentials go in credentials; they are kept encrypted and never returned, but they do pass through this conversation, so use a key made for the purpose. Two links need no store secret here: a site you or an AI site builder made (platform ucp-http, credentials { base_url, api_key } where api_key is a random key the site itself checks; the site answers the requests described at last-price.ai/documentation#commerce-connectors-site), and Stripe through the account the workspace connected on the Monetization page (platform stripe, credentials { connection: "workspace" }). The metadata also sets where competitor prices come from. Needs the owner or admin role and a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Link a store to the commerce pipeline: platform is one of the platforms list_commerce_connectors offers. Needs the owner or admin role and a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_commerce_connector", "arguments": {...}}`
 - **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -540,9 +502,9 @@ Link a store to the commerce pipeline: platform is one of the platforms list_com
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
-| `platform` **(required)** | string | The store platform, e.g. memory for a demo store. |
+| `platform` **(required)** | string | The store platform, e.g. |
 | `display_name` **(required)** | string | A name for the connector. |
-| `credentials` | object | The platform credentials. Write-only. Other platforms take their own keys (see the documentation). |
+| `credentials` | object | The platform credentials. |
 | `metadata` | object | Platform settings, including where competitor prices come from. |
 
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
@@ -1478,3 +1440,79 @@ Read one payment dispute: its payment, customer, amount, status and reason. Pass
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `dispute_id` **(required)** | string | The dispute: its id, as list_disputes shows it. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `create_dispute`
+
+Open a payment dispute: pass payment_id and amount, and optionally currency (default USD), customer_id, reason, status (default open) and metadata. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_dispute", "arguments": {...}}`
+- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/disputes`
+- **Errors and cautions:** Needs a claimed Last Price credential.
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `payment_id` **(required)** | string | The payment that is disputed. |
+| `amount` **(required)** | number | The disputed amount. |
+| `currency` | string | The currency code. |
+| `customer_id` | string | The customer who disputed it. |
+| `reason` | string | Why it is disputed. |
+| `status` | `open` / `under_review` / `resolved` / `rejected` | The dispute status. |
+| `metadata` | object | Anything worth keeping with the record. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `update_dispute`
+
+Change a payment dispute: pass dispute_id and at least one of status, reason (null clears it) and metadata. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_dispute", "arguments": {...}}`
+- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** **destructive**
+- **REST:** `/api/disputes/{disputeId}`
+- **Errors and cautions:** Needs a claimed Last Price credential.
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `dispute_id` **(required)** | string | The dispute: its id, as list_disputes shows it. |
+| `status` | `open` / `under_review` / `resolved` / `rejected` | The dispute status. |
+| `reason` | string / null | Why it is disputed; null clears it. |
+| `metadata` | object | Anything worth keeping with the record. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `list_invoices`
+
+List your workspace's invoices, newest first: each one's id, customer, number, status, amount, currency and due date. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_invoices", "arguments": {...}}`
+- **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `customer_id` | string | Only this customer's rows: the customer UUID. |
+| `limit` | integer | How many rows to return. |
+| `offset` | integer | How many rows to skip, for the next page. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `get_invoice`
+
+Read one invoice: its customer, number, status, amount, currency and due date. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_invoice", "arguments": {...}}`
+- **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/invoices/{invoiceId}`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `invoice_id` **(required)** | string | The invoice UUID: id on a list_invoices result. |

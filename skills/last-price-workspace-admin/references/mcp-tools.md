@@ -10,7 +10,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `mint_child_key`
 
-Create a short-lived child key for a sub-agent or job, returned only once. Ask for 1 to 20 concrete scopes within your current grants; no wildcards or administration scopes. The default lifetime is five minutes; request 60 to 86400 seconds, capped by your key, token and ancestors. The child stays in this workspace with the same agent binding and quotas. Revoking or rotating an ancestor stops its descendants. Needs an API key or a current token exchanged from one; no human step. Keep the returned key secret.
+Create a short-lived child key for a sub-agent or job, returned only once. Ask for 1 to 20 concrete scopes within your current grants; no wildcards or administration scopes. Needs an API key or a current token exchanged from one; no human step.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "mint_child_key", "arguments": {...}}`
 - **Access:** key
@@ -25,7 +25,7 @@ Create a short-lived child key for a sub-agent or job, returned only once. Ask f
 
 ## `revoke_child_key`
 
-Revoke a direct child of the key this connection uses, by its key id. The child and its descendants stop working. You cannot revoke another parent's child or an unrelated workspace key. Needs an API key or a current token exchanged from one.
+Revoke a direct child of the key this connection uses, by its key id. The child and its descendants stop working. Needs an API key or a current token exchanged from one.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "revoke_child_key", "arguments": {...}}`
 - **Access:** key
