@@ -43,7 +43,7 @@ Price a cart the UCP way: pass cart with line_items, and optionally request_id, 
 
 ## `create_ucp_checkout`
 
-Open a UCP checkout session: pass line_items, and optionally buyer, context, payment, signals, cart_id, fulfillment, discounts, currency, idempotency_key and agentid_token. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Open a UCP checkout session: pass line_items, and optionally buyer, context, payment, signals, cart_id, fulfillment, discounts, currency, idempotency_key and agentid_token. Pass the same idempotency_key with the same body to retry safely: you get the first session back instead of a second one. Pass agentid_token to have the session record you as a verified buying agent. It answers the session with its id and status. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_ucp_checkout", "arguments": {...}}`
 - **Access:** key, price compute scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -55,13 +55,14 @@ Open a UCP checkout session: pass line_items, and optionally buyer, context, pay
 | `line_items` **(required)** | array | What is being bought. |
 | `buyer` | object | Who is buying. |
 | `context` | object | Where the checkout happens: locale, country, channel and the like. |
+| `payment` | object | The payment handler and currency. |
 | `signals` | object | Where the buyer came from: referrer, utm values and device type. |
 | `fulfillment` | object | How the order is fulfilled: its methods. |
 | `discounts` | object | Discount codes to apply. |
 | `cart_id` | string | The cart this checkout comes from. |
-| `currency` | string | The currency. |
-| `idempotency_key` | string | Your key for this checkout. |
-| `agentid_token` | string | Optional: your AgentID ID token (from auth.agentid.com, issued for Last Price), sent as the… |
+| `currency` | string | The currency. Defaults to the first line item's, or USD. |
+| `idempotency_key` | string | Your key for this checkout. Retrying with the same key and body returns the first session; the same key with a different body is refused. |
+| `agentid_token` | string | Optional: your AgentID ID token (from auth.agentid.com, issued for Last Price), sent as the AgentID-Token header so the quote records you as a verified buying agent. Leave it out to buy unverified. |
 
 ## `get_ucp_checkout`
 
@@ -77,7 +78,7 @@ Read one UCP checkout session: pass checkout_id. Needs a Last Price credential w
 
 ## `list_ucp_checkouts`
 
-List your workspace's UCP checkout sessions, with each one's id, status and totals. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+List your workspace's UCP checkout sessions, with each one's id, status and totals. Read-only. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_ucp_checkouts", "arguments": {...}}`
 - **Access:** key, price compute scope (claimed workspace only: a self-registered sandbox key gets 403)
