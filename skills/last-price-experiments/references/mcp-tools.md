@@ -112,7 +112,7 @@ Add one price arm to an existing experiment: pass experiment_key and the price, 
 
 ## `check_variant_significance`
 
-Is there a winner yet in a price test? Send the trials and conversions of two to ten variants and get, for each, its chance of being best, its expected loss and a 95% credible interval, and a verdict of winner, equivalent or continue. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Is there a winner yet in a price test? Send the trials and conversions of two to ten variants and get, for each, its chance of being best, its expected loss and a 95% credible interval, and a verdict of winner, equivalent or continue. With exactly two variants, the first is the control and a sequential probability ratio test is added. Change the prior, win_probability, loss_threshold or sprt settings to be stricter or looser. Billed as one call to the significance function. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "check_variant_significance", "arguments": {...}}`
 - **Access:** key, price compute scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -122,14 +122,14 @@ Is there a winner yet in a price test? Send the trials and conversions of two to
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `variants` **(required)** | array | Two to ten variants, each with a unique id, its trials and its conversions (never more than trials). |
-| `prior` | object | Beta prior on the conversion rate. |
+| `prior` | object | Beta prior on the conversion rate. Defaults to a flat prior. |
 | `win_probability` | number | Chance of being best needed to call a winner. |
 | `loss_threshold` | number | Expected loss under which a variant is good enough. |
 | `sprt` | object | Sequential test settings for two variants. |
 
 ## `allocate_variant_traffic`
 
-How should traffic be split next between price variants? Send the trials and conversions of two to ten variants and get each one's share of the next traffic by Thompson sampling: its chance of being best, with a floor so none is starved (min_weight). Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+How should traffic be split next between price variants? Send the trials and conversions of two to ten variants and get each one's share of the next traffic by Thompson sampling: its chance of being best, with a floor so none is starved (min_weight). Exact by default; in Monte Carlo mode it samples draws times, reproducibly for a given seed. Billed as one call to the allocator function. Needs a Last Price credential with price compute scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "allocate_variant_traffic", "arguments": {...}}`
 - **Access:** key, price compute scope (claimed workspace only: a self-registered sandbox key gets 403)
@@ -139,7 +139,7 @@ How should traffic be split next between price variants? Send the trials and con
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `variants` **(required)** | array | Two to ten variants, each with a unique id, its trials and its conversions (never more than trials). |
-| `prior` | object | Beta prior on the conversion rate. |
+| `prior` | object | Beta prior on the conversion rate. Defaults to a flat prior. |
 | `min_weight` | number | The least share any variant gets. |
 | `mode` | `exact` / `monte_carlo` | Exact (the default) or Monte Carlo sampling. |
 | `draws` | integer | Monte Carlo mode only: how many samples. |
