@@ -7,82 +7,6 @@ Index: [mcp-tools.md](mcp-tools.md).
 then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
 A tool `search_tools` cannot find is not switched on for your connection yet.
 
-## `create_dispute`
-
-Open a payment dispute: pass payment_id and amount, and optionally currency (default USD), customer_id, reason, status (default open) and metadata. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_dispute", "arguments": {...}}`
-- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** changes data
-- **REST:** `/api/disputes`
-- **Errors and cautions:** Needs a claimed Last Price credential.
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `payment_id` **(required)** | string | The payment that is disputed. |
-| `amount` **(required)** | number | The disputed amount. |
-| `currency` | string | The currency code. |
-| `customer_id` | string | The customer who disputed it. |
-| `reason` | string | Why it is disputed. |
-| `status` | `open` / `under_review` / `resolved` / `rejected` | The dispute status. |
-| `metadata` | object | Anything worth keeping with the record. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `update_dispute`
-
-Change a payment dispute: pass dispute_id and at least one of status, reason (null clears it) and metadata. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_dispute", "arguments": {...}}`
-- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** **destructive**
-- **REST:** `/api/disputes/{disputeId}`
-- **Errors and cautions:** Needs a claimed Last Price credential.
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `dispute_id` **(required)** | string | The dispute: its id, as list_disputes shows it. |
-| `status` | `open` / `under_review` / `resolved` / `rejected` | The dispute status. |
-| `reason` | string / null | Why it is disputed; null clears it. |
-| `metadata` | object | Anything worth keeping with the record. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `list_invoices`
-
-List your workspace's invoices, newest first: each one's id, customer, number, status, amount, currency and due date. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_invoices", "arguments": {...}}`
-- **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `customer_id` | string | Only this customer's rows: the customer UUID. |
-| `limit` | integer | How many rows to return. |
-| `offset` | integer | How many rows to skip, for the next page. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
-## `get_invoice`
-
-Read one invoice: its customer, number, status, amount, currency and due date. Needs a Last Price credential with billing read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_invoice", "arguments": {...}}`
-- **Access:** key, billing read scope (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-- **REST:** `/api/invoices/{invoiceId}`
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `invoice_id` **(required)** | string | The invoice UUID: id on a list_invoices result. |
-
-then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
-A tool `search_tools` cannot find is not switched on for your connection yet.
-
 ## `create_invoice`
 
 Add an invoice for a customer: pass customer_id and amount, and optionally invoice_number, currency (default USD), due_date, status (default draft) and metadata. Needs a claimed Last Price credential with billing write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
@@ -988,13 +912,12 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `list_connected_apps`
 
-List the apps you connected to Last Price by signing in (Claude, ChatGPT and other MCP clients), newest first: each one's id, name, the host it returns to, the workspace, whether it has full access or which scopes, and when it was connected and last used. this_app marks the connection making this call. Read-only. Needs a credential that names a person: signing in to Last Price from this MCP client, or a person token. An API key names a workspace, not a person, and gets 403. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+List the apps you connected to Last Price by signing in (Claude, ChatGPT and other MCP clients), newest first: each one's id, name, the host it returns to, the workspace, whether it has full access… Needs a credential that names a person: signing in to Last Price from this MCP client, or a person token. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "list_connected_apps", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
 - **REST:** `/api/user/connected-apps`
-- **Errors and cautions:** An API key names a workspace, not a person, and gets 403.
 
 _No arguments._
 
@@ -1020,7 +943,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `mint_child_key`
 
-Create a short-lived child key for a sub-agent or job, returned only once. Ask for 1 to 20 concrete scopes within your current grants; no wildcards or administration scopes. The default lifetime is five minutes; request 60 to 86400 seconds, capped by your key, token and ancestors. The child stays in this workspace with the same agent binding and quotas. Revoking or rotating an ancestor stops its descendants. Needs an API key or a current token exchanged from one; no human step. Keep the returned key secret.
+Create a short-lived child key for a sub-agent or job, returned only once. Ask for 1 to 20 concrete scopes within your current grants; no wildcards or administration scopes. Needs an API key or a current token exchanged from one; no human step.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "mint_child_key", "arguments": {...}}`
 - **Access:** key
@@ -1038,7 +961,7 @@ A tool `search_tools` cannot find is not switched on for your connection yet.
 
 ## `revoke_child_key`
 
-Revoke a direct child of the key this connection uses, by its key id. The child and its descendants stop working. You cannot revoke another parent's child or an unrelated workspace key. Needs an API key or a current token exchanged from one.
+Revoke a direct child of the key this connection uses, by its key id. The child and its descendants stop working. Needs an API key or a current token exchanged from one.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "revoke_child_key", "arguments": {...}}`
 - **Access:** key
@@ -1503,3 +1426,92 @@ Take the seller's standing counter: the negotiation closes as accepted at that p
 | `handle` **(required)** | string | The seller's public handle, from the terms they publish. |
 | `negotiation_id` **(required)** | string | The negotiation id from the first answer. |
 | `buyer_token` **(required)** | string | The buyer token the first answer gave you, once. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `fill_handover_sheet`
+
+Handover, step 1: while you talk with someone about the business they would like to own (a driver, a stall, a barber), send the conversation so far as transcript and the sheet as it stands, and get… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "fill_handover_sheet", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** reaches outside Last Price
+- **REST:** `/api/handover/sheet`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `transcript` **(required)** | string | The conversation so far, as text. |
+| `sheet` | object | The sheet as it stands, as the last call returned it; leave out on the first call. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `create_handover_business`
+
+Handover, step 2: start a business from a brief (the sheet fill_handover_sheet returned, completed) and the person's consent (when you asked and the words they said yes with). Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "create_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `brief` **(required)** | object | What the owner told you, checked with them. |
+| `consent` **(required)** | object | The person's yes to being recorded and to the business: when you asked and their words. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `update_handover_business`
+
+Change a Handover business's page with its owner: name, tagline, about, look, items (the whole list, replaced), and licences_confirmed once the owner holds the licences the notes name or will before… Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "update_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** **destructive**
+- **REST:** `/api/handover/businesses/{id}`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+| `name` | string | The business's name. |
+| `tagline` | string | One line under the name. |
+| `about` | string | A paragraph about the business. |
+| `look` | `market` / `night` / `sun` | The page's look. |
+| `items` | array | Every item on the page, replacing the list. |
+| `licences_confirmed` | boolean | true once the owner holds the licences the notes name, or will before selling. |
+| `monthly_fee` | number | The monthly fee after the 90 free days, in the business's currency. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `publish_handover_business`
+
+Handover, step 3: put a draft business live and hand it over. Needs a Last Price credential with commerce configure scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "publish_handover_business", "arguments": {...}}`
+- **Access:** key, commerce configure scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** changes data
+- **REST:** `/api/handover/businesses/{id}/publish`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
+
+then run it with `call_tool`: `{"name": "<tool>", "arguments": {...}}`. Most clients also accept a direct call by name.
+A tool `search_tools` cannot find is not switched on for your connection yet.
+
+## `get_handover_pack`
+
+Handover, step 4: what you leave the owner with: the page address and its QR code (SVG, to print), the claim link while it can still be used (it makes them the owner: send it only to them), the… Needs a Last Price credential with commerce catalog read scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_handover_pack", "arguments": {...}}`
+- **Access:** key, commerce catalog read scope (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/handover/businesses/{id}/pack`
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `business_id` **(required)** | string | The business id, from list_handover_businesses or create_handover_business. |
