@@ -353,7 +353,7 @@ Tell Last Price what you were trying to do, and what got in the way. Agents are 
 
 ## `verify_prices_batch`
 
-Judge up to 50 prices in one call. Each entry in items is what verify_price takes (proposed_price and its context), without payment. Needs a Last Price credential: register_agent gives an agent one in a single call.
+Judge up to 50 prices in one call. Each entry in items is what verify_price takes (proposed_price and its context), without payment. Each entry is its own verify_price call, answered in its place in results with status ok and the verdict, or failed and why; an entry that fails does not stop the others. retry lists the entries worth sending again (not run, timed out, or a retryable error), and sending one again is safe. Needs a Last Price credential: register_agent gives an agent one in a single call.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_prices_batch", "arguments": {...}}`
 - **Access:** key
@@ -365,7 +365,7 @@ Judge up to 50 prices in one call. Each entry in items is what verify_price take
 
 ## `report_outcomes_batch`
 
-Report the outcomes of up to 50 priced calls in one call. Each entry in items is what report_outcome takes, with usage_event_id required: receipt.id from each compute_price result, or the id in each compute_prices_batch answer. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Report the outcomes of up to 50 priced calls in one call. Each entry in items is what report_outcome takes, with usage_event_id required: receipt.id from each compute_price result, or the id in each compute_prices_batch answer. Each entry is its own report, answered in its place in results with status ok and what report_outcome returns, or failed and why; an entry that fails does not stop the others. retry lists the entries worth sending again, and reporting the same outcome again is a safe retry. Needs a Last Price credential. Report only what actually happened. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "report_outcomes_batch", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -1440,7 +1440,7 @@ Share one observed price with the data exchange and earn 10 tokens. The data poi
 
 ## `contribute_price_data_batch`
 
-Share up to 100 observed prices with the data exchange in one call, 10 tokens for each one accepted. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Share up to 100 observed prices with the data exchange in one call, 10 tokens for each one accepted. Each item is the same data point contribute_price_data takes. The data joins the shared pool other workspaces can read, so send only public prices. An item that repeats a source, product and price from the last 24 hours is reported as a duplicate, earns nothing and does not stop the rest. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "contribute_price_data_batch", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
@@ -1532,18 +1532,3 @@ Onboard a merchant feed with one call: send payload and canonical_target and Ros
 | `payload` **(required)** | object | The merchant record to translate. |
 | `merchant_id` | string | A label for the integration, kept in the audit trail. |
 | `samples` | array | More payloads of the same shape, to improve the guess. |
-
-## `plan_rosetta_mapping`
-
-Ask Rosetta how a source schema maps onto a canonical one: for each source field the target field, the transform, a confidence and where the mapping came from, with a plan confidence and tier. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "plan_rosetta_mapping", "arguments": {...}}`
-- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** read-only
-- **REST:** `/api/rosetta/plan`
-- **Errors and cautions:** Needs a claimed Last Price credential.
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `source_schema` **(required)** | object | The source: an id for it and its fields. |
-| `canonical_schema` **(required)** | string / object | The id of a built-in schema (see list_canonical_schemas) or a whole schema with an id and fields. |

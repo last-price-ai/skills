@@ -189,11 +189,12 @@ Save your workspace's instrumentation setup for usage signals or costs: framewor
 
 ## `verify_instrumentation_setup`
 
-Check whether the first usage signal (kind events) or cost (kind costs) from the agent the setup provisioned has arrived since it was provisioned; the first time it has, the time is saved on the… Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Check whether the first usage signal (kind events) or cost (kind costs) from the agent the setup provisioned has arrived since it was provisioned; the first time it has, the time is saved on the setup. Until the one click setup has run, the answer says nothing is provisioned yet. The one click setup that creates the agent, customer and API key is not offered here: it mints a key, so it takes a person signed in to the dashboard (/event-tracking or /cost-tracing). Answers 404 until the in-app setup is switched on for your workspace. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_instrumentation_setup", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** changes data
+- **Errors and cautions:** Answers 404 until the in-app setup is switched on for your workspace.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |

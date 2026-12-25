@@ -4,6 +4,19 @@
 
 Index: [mcp-tools.md](mcp-tools.md).
 
+## `run_function_review`
+
+Run the marketplace review of one of your functions now, as a dry run: it makes one sample call to the function, stores the report on the listing when there is one and never changes whether the… Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "run_function_review", "arguments": {...}}`
+- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** reaches outside Last Price
+- **Errors and cautions:** Run the marketplace review of one of your functions now, as a dry run: it makes one sample call to the function, stores the report on the listing when there is one and never changes whether the… Needs a claimed Last Price credential.
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `function_id` **(required)** | string | The pricing function UUID: id on a list_functions result. |
+
 ## `get_public_leaderboard`
 
 Read the public pricing-function leaderboard: the functions the community uses most, ranked by distinct outside consumers, with their rating.
@@ -110,19 +123,20 @@ List recent delivery attempts across your workspace's webhook endpoints, newest 
 
 ## `verify_webhook_signature`
 
-Check a webhook signature the way Last Price signs them: pass payload (the raw body, up to 8 KB), signature and secret, and optionally encoding (hex or base64) and prefix. Needs no credential.
+Check a webhook signature the way Last Price signs them: pass payload (the raw body, up to 8 KB), signature and secret, and optionally encoding (hex or base64) and prefix. Answers whether it is valid. Public and limited per address; use a test secret rather than a live one when you can, because the secret travels in the request. Needs no credential.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_webhook_signature", "arguments": {...}}`
 - **Access:** no key needed (answers from a public demo without one; a key gives your own workspace)
 - **Behaviour:** read-only
 - **REST:** `/api/public/webhook-verify`
+- **Errors and cautions:** Public and limited per address; use a test secret rather than a live one when you can, because the secret travels in the request.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `payload` **(required)** | string | The raw body the signature covers. |
 | `signature` **(required)** | string | The signature to check. |
-| `secret` **(required)** | string | The signing secret. |
-| `encoding` | `hex` / `base64` | How the signature is encoded. |
+| `secret` **(required)** | string | The signing secret. Use a test secret where you can. |
+| `encoding` | `hex` / `base64` | How the signature is encoded. Defaults to hex. |
 | `prefix` | string | A prefix the signature carries, for example sha256=. |
 
 ## `rotate_webhook_secret`
@@ -461,12 +475,13 @@ Save the organization name and domain your Personal Agent Protocol file carries:
 
 ## `verify_agent_protocol`
 
-Check the Personal Agent Protocol file you published: Last Price fetches https://<domain>/.well-known/poppy.json and compares it with the one get_agent_protocol gives. Needs a Last Price credential with routing write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Check the Personal Agent Protocol file you published: Last Price fetches https://<domain>/.well-known/poppy.json and compares it with the one get_agent_protocol gives. A match verifies the domain for your workspace; a failure returns reason and message saying what to fix, and a domain another workspace verified answers 409. Answers 404 until agent protocol files are switched on for your workspace. Needs a Last Price credential with routing write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_agent_protocol", "arguments": {...}}`
 - **Access:** key, routing write scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** reaches outside Last Price
 - **REST:** `/api/agent-protocol/verify`
+- **Errors and cautions:** A match verifies the domain for your workspace; a failure returns reason and message saying what to fix, and a domain another workspace verified answers 409. Answers 404 until agent protocol files are switched on for your workspace.
 
 _No arguments._
 
@@ -1021,12 +1036,13 @@ Serve a storefront on a domain your company owns (white label), such as agents.y
 
 ## `verify_storefront_domain`
 
-Check a storefront domain's TXT record now. verified true means the domain is proven yours and the storefront answers there once routing is in place; otherwise reason and detail say what is missing. Needs a Last Price credential with workspace settings write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Check a storefront domain's TXT record now. verified true means the domain is proven yours and the storefront answers there once routing is in place; otherwise reason and detail say what is missing. Only where the workspace has storefronts switched on (else an error with code not_released). Needs a Last Price credential with workspace settings write scope. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_storefront_domain", "arguments": {...}}`
 - **Access:** key, workspace settings write scope (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** reaches outside Last Price
 - **REST:** `/api/storefronts/{storefrontId}/domains/{domainId}/verify`
+- **Errors and cautions:** Only where the workspace has storefronts switched on (else an error with code not_released).
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
