@@ -29,7 +29,7 @@ Report whether a price from compute_price was used: once the buyer has accepted 
 
 ## `report_outcomes_batch`
 
-Report the outcomes of up to 50 priced calls in one call. Each entry in items is what report_outcome takes, with usage_event_id required: receipt.id from each compute_price result, or the id in each compute_prices_batch answer. Needs a Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+Report the outcomes of up to 50 priced calls in one call. Each entry in items is what report_outcome takes, with usage_event_id required: receipt.id from each compute_price result, or the id in each compute_prices_batch answer. Each entry is its own report, answered in its place in results with status ok and what report_outcome returns, or failed and why; an entry that fails does not stop the others. retry lists the entries worth sending again, and reporting the same outcome again is a safe retry. Needs a Last Price credential. Report only what actually happened. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "report_outcomes_batch", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)

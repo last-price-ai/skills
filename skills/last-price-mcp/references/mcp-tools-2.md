@@ -4,6 +4,21 @@
 
 Index: [mcp-tools.md](mcp-tools.md).
 
+## `plan_rosetta_mapping`
+
+Ask Rosetta how a source schema maps onto a canonical one: for each source field the target field, the transform, a confidence and where the mapping came from, with a plan confidence and tier. Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
+
+- **How to call:** not in `tools/list`: `call_tool` with `{"name": "plan_rosetta_mapping", "arguments": {...}}`
+- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
+- **Behaviour:** read-only
+- **REST:** `/api/rosetta/plan`
+- **Errors and cautions:** Needs a claimed Last Price credential.
+
+| Argument | Type | Meaning |
+| :-- | :-- | :-- |
+| `source_schema` **(required)** | object | The source: an id for it and its fields. |
+| `canonical_schema` **(required)** | string / object | The id of a built-in schema (see list_canonical_schemas) or a whole schema with an id and fields. |
+
 ## `translate_with_rosetta`
 
 Translate one source record into a vendor's payload in one call: Rosetta plans the mapping, compiles source_record against it and validates the result against vendor_contract (an id and the fields… Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
@@ -1517,19 +1532,6 @@ Read the latest marketplace review of one of your functions, from its listing: t
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "get_function_review", "arguments": {...}}`
 - **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
 - **Behaviour:** read-only
-
-| Argument | Type | Meaning |
-| :-- | :-- | :-- |
-| `function_id` **(required)** | string | The pricing function UUID: id on a list_functions result. |
-
-## `run_function_review`
-
-Run the marketplace review of one of your functions now, as a dry run: it makes one sample call to the function, stores the report on the listing when there is one and never changes whether the… Needs a claimed Last Price credential. Needs a claimed workspace: a sandbox key from self-registration is refused (403) until a person claims the workspace.
-
-- **How to call:** not in `tools/list`: `call_tool` with `{"name": "run_function_review", "arguments": {...}}`
-- **Access:** key (claimed workspace only: a self-registered sandbox key gets 403)
-- **Behaviour:** reaches outside Last Price
-- **Errors and cautions:** Run the marketplace review of one of your functions now, as a dry run: it makes one sample call to the function, stores the report on the listing when there is one and never changes whether the… Needs a claimed Last Price credential.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |

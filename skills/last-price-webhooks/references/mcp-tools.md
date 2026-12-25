@@ -88,19 +88,20 @@ List recent delivery attempts across your workspace's webhook endpoints, newest 
 
 ## `verify_webhook_signature`
 
-Check a webhook signature the way Last Price signs them: pass payload (the raw body, up to 8 KB), signature and secret, and optionally encoding (hex or base64) and prefix. Needs no credential.
+Check a webhook signature the way Last Price signs them: pass payload (the raw body, up to 8 KB), signature and secret, and optionally encoding (hex or base64) and prefix. Answers whether it is valid. Public and limited per address; use a test secret rather than a live one when you can, because the secret travels in the request. Needs no credential.
 
 - **How to call:** not in `tools/list`: `call_tool` with `{"name": "verify_webhook_signature", "arguments": {...}}`
 - **Access:** no key needed (answers from a public demo without one; a key gives your own workspace)
 - **Behaviour:** read-only
 - **REST:** `/api/public/webhook-verify`
+- **Errors and cautions:** Public and limited per address; use a test secret rather than a live one when you can, because the secret travels in the request.
 
 | Argument | Type | Meaning |
 | :-- | :-- | :-- |
 | `payload` **(required)** | string | The raw body the signature covers. |
 | `signature` **(required)** | string | The signature to check. |
-| `secret` **(required)** | string | The signing secret. |
-| `encoding` | `hex` / `base64` | How the signature is encoded. |
+| `secret` **(required)** | string | The signing secret. Use a test secret where you can. |
+| `encoding` | `hex` / `base64` | How the signature is encoded. Defaults to hex. |
 | `prefix` | string | A prefix the signature carries, for example sha256=. |
 
 ## `rotate_webhook_secret`
